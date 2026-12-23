@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Boter, kaas en eieren XXL</title>
+<meta name="claude:search" content="Een spel: boter, kaas en eieren (tic tac toe) met stapelen. Spelers leggen tot drie tekens op één vakje, zetten vakjes vast met xxx of ooo, of resetten ze. Speel met twee spelers op één scherm of tegen de computer. Kaasgeel met een groot speelbord, rode kruisjes en blauwe rondjes. In het Nederlands, Engels, Duits, Frans, Spaans en Italiaans. Advanced tic-tac-toe, noughts and crosses.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd447,#2b1d0c);--ink:light-dark(#2d1a08,#ffeec2);--rind:light-dark(#e8920c,#a85f08);--cheese:light-dark(#ffb92e,#d98e1a);--cell:light-dark(#fff6d8,#46310f);--x:light-dark(#c8201f,#ff7566);--o:light-dark(#1650a8,#83b7ff);--on:light-dark(#fff,#1d1204);--band:light-dark(#fff6d8,#1d1307)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2","Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800}h2{font-size:30px;line-height:1.1;font-weight:800}
+.wrap{max-width:1080px;margin:auto;padding:clamp(18px,3vw,40px) max(16px,4vw)}
+button,select{font:inherit;font-weight:700;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:6px 16px;cursor:pointer}
+select{background:var(--band);width:100%}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:4px solid var(--o);outline-offset:3px}
+.x{color:var(--x)}.o{color:var(--o)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:center}
+@media(max-width:640px){.play{grid-template-columns:minmax(0,1fr);row-gap:44px}}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;aspect-ratio:1;padding:5%;border-radius:9%;width:100%;max-width:600px;margin:auto;
+background:radial-gradient(circle at 34.5% 1%,var(--rind) 3.4%,transparent 3.6%),radial-gradient(circle at 99% 66%,var(--rind) 4%,transparent 4.2%),radial-gradient(circle at 1% 37%,var(--rind) 3%,transparent 3.2%),radial-gradient(circle at 70% 99%,var(--rind) 3.6%,transparent 3.8%),var(--cheese);box-shadow:0 14px 0 var(--rind),0 26px 0 #0002}
+.c{padding:6%;border:0;border-radius:18%;background:var(--cell);aspect-ratio:1;display:flex;align-items:center;justify-content:center;gap:3%;box-shadow:inset 0 5px 0 #0002;position:relative;min-height:0}
+.c svg{width:80%;flex:0 1 auto;overflow:visible}.c.n2 svg{width:46%}.c.n3 svg{width:31%}
+.c.mix svg{opacity:.42}.c.mix{background:repeating-linear-gradient(135deg,var(--cell) 0 12px,color-mix(in srgb,var(--cell) 88%,var(--ink)) 12px 24px)}
+.c.lx{background:var(--x);color:var(--on)}.c.lo{background:var(--o);color:var(--on)}.c.lx svg,.c.lo svg{color:var(--on)}
+.c .slot{position:absolute;bottom:7%;left:50%;width:16%!important;transform:translateX(-50%)}
+.c.win{outline:6px solid var(--ink);outline-offset:-2px}
+.c.last:not(.win){outline:3px dashed var(--ink);outline-offset:-7px}
+#board .c:not(:disabled):hover{filter:brightness(1.07)}#board .c:disabled{opacity:1}
+.new svg:last-of-type{animation:pop .22s ease-out}@keyframes pop{from{transform:scale(.3)}}
+.side{display:grid;gap:18px}.score{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score div{border-radius:16px;padding:8px 14px;background:var(--band);border:4px solid transparent;line-height:1.15}.score .on{border-color:currentColor}
+.score b{display:block;font-size:44px;line-height:1;font-weight:800}
+#msg{font-size:23px;font-weight:700;line-height:1.2;min-height:2.4em}#msg small{display:block;font-size:16px;font-weight:500;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px}#new{background:var(--ink);color:var(--bg)}.opts{display:grid;gap:12px}label{font-size:15px;display:grid;gap:4px}
+</style>
+<main class="wrap play">
+<div id="board" role="group" aria-label="Speelbord"></div>
+<div class="side">
+<h1 id="title">Boter, kaas en eieren XXL</h1>
+<div class="score"><div class="x" id="px"><span id="nx">Speler X</span><b id="sx">0</b></div><div class="o" id="po"><span id="no">Speler O</span><b id="so">0</b></div></div>
+<p id="msg" aria-live="polite"></p>
+<div class="row"><button id="new">Nieuw potje</button><button id="undo">Zet terug</button><button id="draw" hidden>Gelijkspel</button></div>
+<div class="opts"><label for="mode"><span id="lopp">Tegenstander</span><select id="mode"><option value="0">Twee spelers op dit scherm</option><option value="1">Computer, makkelijk</option><option value="2">Computer, normaal</option><option value="3">Computer, moeilijk</option></select></label><label for="lang"><span id="llang">Taal</span><select id="lang"></select></label></div>
+</div></main>
+<style>
+.rules{background:var(--band)}.rules .wrap{display:grid;gap:22px}
+.rules ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
+.rules li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}.rules li b{display:block;font-size:19px;line-height:1.2}
+.rules .c{width:76px;box-shadow:none;border:2px solid var(--rind)}.rules .c.lx{border-color:var(--x)}
+</style>
+<section class="rules"><div class="wrap"><h2 id="how">Zo werkt het</h2><ul id="rules"></ul></div></section>
+<script>
+/*ENGINE*/
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const other=p=>p==='x'?'o':'x';
+const locked=c=>c==='xxx'||c==='ooo';
+// Eigenaar van een vakje: 'x', 'o' of '' (leeg, xo en ox tellen niet mee)
+const owner=c=>!c||c==='xo'||c==='ox'?'':c[0];
+// Derde teken: drie gelijk staat vast, anders blijft het teken over dat twee keer voorkomt
+function place(c,p){const s=c+p;if(s.length<3||locked(s))return s;return s.split('x').length>2?'x':'o'}
+const winLine=(b,p)=>LINES.find(l=>l.every(i=>owner(b[i])===p));
+const moves=b=>[4,0,2,6,8,1,3,5,7].filter(i=>!locked(b[i]));
+function evaluate(b,p){let s=0;
+  for(const c of b){const w=owner(c);if(w)s+=(w===p?1:-1)*[0,1,2.5,5][c.length]}
+  for(const l of LINES){let m=0,t=0,dm=0,dt=0;for(const i of l){const w=owner(b[i]);if(w===p){m++;if(locked(b[i]))dt=1}else if(w){t++;if(locked(b[i]))dm=1}}
+    if(!dm)s+=m===2?(t?3:8):m;if(!dt)s-=t===2?(m?3:8):t}
+  return s}
+function search(b,p,d,al,be){const ms=moves(b);if(!ms.length)return 0;if(!d)return evaluate(b,p);let best=-1e9;
+  for(const i of ms){const old=b[i];b[i]=place(old,p);const v=winLine(b,p)?1000+d:winLine(b,other(p))?-1000-d:-search(b,other(p),d-1,-be,-al);b[i]=old;
+    if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
+  return best}
+const keyOf=(b,p)=>b.map(c=>c==='ox'?'xo':c).join(',')+p;
+function pick(b,p,level,seen={}){const ms=moves(b);if(level===1&&Math.random()<.4)return ms[Math.random()*ms.length|0];
+  const depth=[0,1,2,5][level];let best=-1e9,mv=ms[0];
+  for(const i of ms){const n=b.slice();n[i]=place(n[i],p);
+    let v=winLine(n,p)?2000:winLine(n,other(p))?-2000:-search(n,other(p),depth-1,-1e9,1e9);
+    if(Math.abs(v)<900)v+=Math.random()-(seen[keyOf(n,other(p))]||0)*6;
+    if(v>best){best=v;mv=i}}
+  return mv}
+/*END*/
+// Teksten per taal. Taal toevoegen: kopieer een blok, vertaal het en zet de code in NAMES.
+const NAMES={nl:'Nederlands',en:'English',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano'};
+const T={
+nl:{title:'Boter, kaas en eieren XXL',player:'Speler {p}',you:'Jij',cpu:'Computer',turn:'{n} is aan zet',yourTurn:'Jij bent aan zet',thinking:'De computer denkt na',wins:'{n} wint!',youWin:'Jij wint!',cpuWins:'De computer wint!',draw:'Gelijkspel',line:'Drie op een rij.',nopoint:'Niemand krijgt een punt.',hint:'Kies een vakje dat niet vaststaat.',reset:'{r} wordt gereset naar een enkele {c}.',lock:'{r} staat nu vast.',mix:'{r} telt als een leeg vakje.',new:'Nieuw potje',undo:'Zet terug',opp:'Tegenstander',lang:'Taal',modes:['Twee spelers op dit scherm','Computer, makkelijk','Computer, normaal','Computer, moeilijk'],board:'Speelbord',cell:'Rij {r}, kolom {c}',empty:'leeg',locked:'staat vast',asEmpty:'telt als leeg',how:'Zo werkt het',rules:[['Drie op een rij wint','Een vakje met x, xx of xxx telt voor X. Voor O werkt het net zo.'],['Je mag stapelen','Leg je teken op een leeg vakje of op een vakje waar al iets ligt, ook dat van de ander.'],['Gemengd telt niet','xo en ox tellen als een leeg vakje. Wie er daarna op legt, krijgt het.'],['Drie gelijk staat vast','Op xxx en ooo kan niemand meer iets leggen.'],['Anders volgt een reset','Bij drie tekens die niet gelijk zijn, blijft het teken over dat er twee keer lag: xox wordt x. Het vakje is weer vrij om op te leggen.'],['Gelijkspel','Staat alles vast zonder drie op een rij, dan is het gelijk. Herhaalt het bord zich voor de derde keer of zijn er 30 zetten gedaan, dan kun je gelijkspel kiezen.']]},
+en:{title:'Tic-Tac-Toe XXL',player:'Player {p}',you:'You',cpu:'Computer',turn:"{n}'s turn",yourTurn:'Your turn',thinking:'The computer is thinking',wins:'{n} wins!',youWin:'You win!',cpuWins:'The computer wins!',draw:'Draw',line:'Three in a row.',nopoint:'Nobody scores a point.',hint:"Pick a square that isn't locked.",reset:'{r} resets to a single {c}.',lock:'{r} is now locked.',mix:'{r} counts as an empty square.',new:'New game',undo:'Undo',opp:'Opponent',lang:'Language',modes:['Two players on this screen','Computer, easy','Computer, normal','Computer, hard'],board:'Game board',cell:'Row {r}, column {c}',empty:'empty',locked:'locked',asEmpty:'counts as empty',how:'How it works',rules:[['Three in a row wins','A square with x, xx or xxx counts for X. The same goes for O.'],['You can stack','Place your mark on an empty square or on one that already has marks, even your opponent’s.'],['Mixed doesn’t count','xo and ox count as an empty square. Whoever plays there next takes it.'],['Three of a kind locks','Nobody can play on xxx or ooo anymore.'],['Otherwise it resets','If the three marks aren’t all the same, the one that appears twice stays: xox becomes x. The square is open to play on again.'],['Draw','If every square is locked without three in a row, it’s a draw. You can also choose a draw when the same position comes up a third time or after 30 moves.']]},
+de:{title:'Tic-Tac-Toe XXL',player:'Spieler {p}',you:'Du',cpu:'Computer',turn:'{n} ist am Zug',yourTurn:'Du bist am Zug',thinking:'Der Computer überlegt',wins:'{n} gewinnt!',youWin:'Du gewinnst!',cpuWins:'Der Computer gewinnt!',draw:'Unentschieden',line:'Drei in einer Reihe.',nopoint:'Niemand bekommt einen Punkt.',hint:'Wähle ein Feld, das nicht gesperrt ist.',reset:'{r} wird auf ein einzelnes {c} zurückgesetzt.',lock:'{r} ist jetzt gesperrt.',mix:'{r} zählt als leeres Feld.',new:'Neues Spiel',undo:'Zug zurück',opp:'Gegner',lang:'Sprache',modes:['Zwei Spieler, ein Gerät','Computer, leicht','Computer, normal','Computer, schwer'],board:'Spielfeld',cell:'Zeile {r}, Spalte {c}',empty:'leer',locked:'gesperrt',asEmpty:'zählt als leer',how:'So funktioniert es',rules:[['Drei in einer Reihe gewinnt','Ein Feld mit x, xx oder xxx zählt für X. Für O gilt dasselbe.'],['Stapeln ist erlaubt','Setze dein Zeichen auf ein leeres Feld oder auf ein Feld, das schon belegt ist, auch vom Gegner.'],['Gemischt zählt nicht','xo und ox zählen als leeres Feld. Wer als Nächstes dort setzt, bekommt es.'],['Drei gleiche sperren','Auf xxx und ooo kann niemand mehr setzen.'],['Sonst wird zurückgesetzt','Sind die drei Zeichen nicht gleich, bleibt das Zeichen übrig, das zweimal vorkommt: xox wird zu x. Das Feld ist wieder frei bespielbar.'],['Unentschieden','Sind alle Felder gesperrt und niemand hat drei in einer Reihe, endet das Spiel unentschieden. Bei der dritten gleichen Stellung oder nach 30 Zügen könnt ihr auch selbst Unentschieden wählen.']]},
+fr:{title:'Morpion XXL',player:'Joueur {p}',you:'Vous',cpu:'Ordinateur',turn:'{n}, à vous de jouer',yourTurn:'À vous de jouer',thinking:'L’ordinateur réfléchit',wins:'{n} gagne !',youWin:'Vous gagnez !',cpuWins:'L’ordinateur gagne !',draw:'Match nul',line:'Trois alignés.',nopoint:'Personne ne marque de point.',hint:'Choisissez une case non verrouillée.',reset:'{r} redevient un seul {c}.',lock:'{r} est maintenant verrouillé.',mix:'{r} compte comme une case vide.',new:'Nouvelle partie',undo:'Annuler le coup',opp:'Adversaire',lang:'Langue',modes:['Deux joueurs sur cet écran','Ordinateur, facile','Ordinateur, normal','Ordinateur, difficile'],board:'Plateau de jeu',cell:'Ligne {r}, colonne {c}',empty:'vide',locked:'verrouillée',asEmpty:'compte comme vide',how:'Comment jouer',rules:[['Trois alignés gagnent','Une case avec x, xx ou xxx compte pour X. C’est pareil pour O.'],['On peut empiler','Placez votre signe sur une case vide ou déjà occupée, même par l’adversaire.'],['Un mélange ne compte pas','xo et ox comptent comme une case vide. Le prochain qui y joue la prend.'],['Trois identiques verrouillent','Plus personne ne peut jouer sur xxx ou ooo.'],['Sinon, la case est réinitialisée','Si les trois signes ne sont pas identiques, celui présent deux fois reste : xox devient x. On peut de nouveau y jouer.'],['Match nul','Si toutes les cases sont verrouillées sans alignement, la partie est nulle. Vous pouvez aussi choisir le nul à la troisième répétition d’une position ou après 30 coups.']]},
+es:{title:'Tres en raya XXL',player:'Jugador {p}',you:'Tú',cpu:'Ordenador',turn:'Turno de {n}',yourTurn:'Es tu turno',thinking:'El ordenador está pensando',wins:'¡Gana {n}!',youWin:'¡Ganas tú!',cpuWins:'¡Gana el ordenador!',draw:'Empate',line:'Tres en raya.',nopoint:'Nadie suma puntos.',hint:'Elige una casilla que no esté bloqueada.',reset:'{r} vuelve a ser una sola {c}.',lock:'{r} queda bloqueada.',mix:'{r} cuenta como casilla vacía.',new:'Nueva partida',undo:'Deshacer',opp:'Rival',lang:'Idioma',modes:['Dos jugadores en esta pantalla','Ordenador, fácil','Ordenador, normal','Ordenador, difícil'],board:'Tablero',cell:'Fila {r}, columna {c}',empty:'vacía',locked:'bloqueada',asEmpty:'cuenta como vacía',how:'Cómo se juega',rules:[['Gana el tres en raya','Una casilla con x, xx o xxx cuenta para X. Con O funciona igual.'],['Puedes apilar','Pon tu ficha en una casilla vacía o en una ya ocupada, también por tu rival.'],['La mezcla no cuenta','xo y ox cuentan como casilla vacía. Quien juegue ahí después se la queda.'],['Tres iguales bloquean','Nadie puede jugar más en xxx ni en ooo.'],['Si no, se reinicia','Si las tres fichas no son iguales, queda la que aparece dos veces: xox pasa a ser x. Se puede volver a jugar en la casilla.'],['Empate','Si todo está bloqueado sin tres en raya, hay empate. También puedes elegir empate cuando una posición se repite por tercera vez o tras 30 jugadas.']]},
+it:{title:'Tris XXL',player:'Giocatore {p}',you:'Tu',cpu:'Computer',turn:'Tocca a {n}',yourTurn:'Tocca a te',thinking:'Il computer sta pensando',wins:'Vince {n}!',youWin:'Hai vinto!',cpuWins:'Vince il computer!',draw:'Pareggio',line:'Tre in fila.',nopoint:'Nessuno segna un punto.',hint:'Scegli una casella non bloccata.',reset:'{r} torna a una sola {c}.',lock:'{r} ora è bloccata.',mix:'{r} vale come casella vuota.',new:'Nuova partita',undo:'Annulla mossa',opp:'Avversario',lang:'Lingua',modes:['Due giocatori su questo schermo','Computer, facile','Computer, normale','Computer, difficile'],board:'Tabellone',cell:'Riga {r}, colonna {c}',empty:'vuota',locked:'bloccata',asEmpty:'vale come vuota',how:'Come si gioca',rules:[['Vince chi fa tre in fila','Una casella con x, xx o xxx vale per X. Per O è lo stesso.'],['Puoi impilare','Metti il tuo segno su una casella vuota o già occupata, anche dall’avversario.'],['Il misto non conta','xo e ox valgono come casella vuota. Chi ci gioca dopo la conquista.'],['Tre uguali bloccano','Su xxx e ooo nessuno può più giocare.'],['Altrimenti si azzera','Se i tre segni non sono uguali, resta quello presente due volte: xox diventa x. Si può giocare di nuovo sulla casella.'],['Pareggio','Se tutto è bloccato senza tre in fila, è pareggio. Puoi scegliere il pareggio anche quando una posizione si ripete per la terza volta o dopo 30 mosse.']]}
+};
+{
+const $=i=>document.getElementById(i),mark={x:'<svg class="x" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7 33 33M33 7 7 33" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg>',o:'<svg class="o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="10"/></svg>'};
+const slot='<svg class="slot" viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="2" y="10" width="16" height="11" rx="3" fill="currentColor"/></svg>';
+const look=c=>`c n${c.length}`+(locked(c)?' l'+c[0]:c&&!owner(c)?' mix':''),art=c=>[...c].map(m=>mark[m]).join('')+(locked(c)?slot:'');
+let hist=[],b=Array(9).fill(''),turn='x',start='x',score={x:0,o:0},mode=2,over=null,last=-1,note='',busy=false,timer=0,flashing;
+const cpu=()=>mode&&turn==='o',name=p=>mode?(p==='x'?t('you'):t('cpu')):t('player',{p:p.toUpperCase()});
+let lang='nl';function t(k,v={}){return T[lang][k].replace(/\{(\w)\}/g,(_,q)=>v[q])}
+const say=n=>n&&n.k?t(n.k,n):'';
+const seen=()=>{const s={};for(const h of [...hist,{b,turn}]){const k=keyOf(h.b,h.turn);s[k]=(s[k]||0)+1}return s};
+$('board').innerHTML=b.map((_,i)=>`<button data-i="${i}"></button>`).join('');
+const cells=[...$('board').children];
+function draw(flash){
+  const w=over&&over.line||[];
+  cells.forEach((e,i)=>{const c=flash&&flash.i===i?flash.c:b[i];e.className=look(c)+(w.includes(i)&&!flash?' win':'')+(i===last?' last new':'');e.innerHTML=art(c);
+    e.disabled=!!(over||busy||cpu()||locked(b[i]));
+    e.setAttribute('aria-label',`${t('cell',{r:(i/3|0)+1,c:i%3+1})}: ${c?[...c].join(' ')+(locked(c)?', '+t('locked'):owner(c)?'':', '+t('asEmpty')):t('empty')}`)});
+  for(const p of 'xo'){$('n'+p).textContent=name(p)+(mode?` (${p.toUpperCase()})`:'');$('s'+p).textContent=score[p];$('p'+p).classList.toggle('on',!over&&turn===p)}
+  $('msg').textContent=over?(!over.p?t('draw'):!mode?t('wins',{n:name(over.p)}):t(over.p==='x'?'youWin':'cpuWins')):!mode?t('turn',{n:name(turn)}):t(turn==='x'?'yourTurn':'thinking');
+  const s=document.createElement('small');s.textContent=over?t(over.p?'line':'nopoint'):say(note)||t('hint');$('msg').append(s);
+  $('undo').disabled=!hist.length||busy||!!over||cpu()||(mode&&!hist.some(h=>h.turn==='x'));
+  $('draw').hidden=!!over||busy||cpu()||(seen()[keyOf(b,turn)]<3&&hist.length<30);
+}
+function finish(){busy=false;
+  for(const p of [other(turn),turn]){const l=winLine(b,p);if(l&&!over){over={p,line:l};score[p]++}}
+  if(!over&&!moves(b).length)over={p:''};
+  draw();think()}
+function think(){clearTimeout(timer);if(!over&&!busy&&cpu())timer=setTimeout(()=>play(pick(b,'o',mode,seen())),550)}
+function play(i){if(over||busy||locked(b[i]))return;
+  hist.push({b:b.slice(),turn,last,note});const raw=b[i]+turn;b[i]=place(b[i],turn);last=i;
+  const reset=raw.length===3&&!locked(raw);
+  note=reset?{k:'reset',r:raw,c:b[i]}:locked(raw)?{k:'lock',r:raw}:raw.length===2&&!owner(raw)?{k:'mix',r:raw}:'';
+  turn=other(turn);
+  if(reset){busy=true;draw(flashing={i,c:raw});timer=setTimeout(finish,650)}else finish()}
+function fresh(swap){clearTimeout(timer);if(swap)start=other(start);b=Array(9).fill('');hist=[];turn=start;over=null;last=-1;note='';busy=false;draw();think()}
+$('board').onclick=e=>{const c=e.target.closest('button');if(c&&!cpu())play(+c.dataset.i)};
+$('new').onclick=()=>fresh(hist.length>0);
+$('undo').onclick=()=>{let h;do{h=hist.pop()}while(h&&mode&&h.turn!=='x');if(h){b=h.b;turn=h.turn;last=h.last;note=h.note;draw()}};
+$('draw').onclick=()=>{over={p:''};draw()};
+$('mode').onchange=e=>{mode=+e.target.value;score={x:0,o:0};start='x';try{localStorage.setItem('bke-mode',mode)}catch{}fresh()};
+$('lang').innerHTML=Object.keys(NAMES).map(k=>`<option value="${k}">${NAMES[k]}</option>`).join('');
+function setLang(l){lang=T[l]?l:'en';const d=T[lang];document.documentElement.lang=lang;document.title=d.title;$('lang').value=lang;
+  for(const k of ['title','new','undo','draw','how'])$(k).textContent=d[k];$('lopp').textContent=d.opp;$('llang').textContent=d.lang;$('board').setAttribute('aria-label',d.board);
+  d.modes.forEach((m,i)=>$('mode').options[i].textContent=m);
+  $('rules').innerHTML=['x','xx','xo','xxx','x',''].map((c,i)=>`<li><div class="${look(c)}">${art(c)}</div><p><b>${d.rules[i][0]}</b>${d.rules[i][1]}</p></li>`).join('')}
+$('lang').onchange=e=>{setLang(e.target.value);try{localStorage.setItem('bke-lang',lang)}catch{}draw(busy?flashing:undefined)};
+function firstLang(){try{const l=localStorage.getItem('bke-lang');if(T[l])return l}catch{}
+  return (navigator.languages||[navigator.language||'en']).map(l=>l.slice(0,2).toLowerCase()).find(l=>T[l])||'en'}
+function boot(d){if(d&&d.b)({hist,b,turn,start,score,mode,over,last,note}=d);else try{const m=localStorage.getItem('bke-mode');if(m!==null&&m>=0&&m<4)mode=+m}catch{}
+  $('mode').value=mode;setLang(firstLang());finishBoot()}
+function finishBoot(){draw();think()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{const o=over||!winLine(b,'x')&&!winLine(b,'o')?over:null;return{hist,b,turn,start,score,mode,over:o,last,note}});
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
